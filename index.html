@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Companion App, UX Case Study | SOEN 357</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 860px; margin: 0 auto; padding: 2rem; color: #1a1a1a; line-height: 1.7; background: #fff; }
+  h1 { font-size: 2rem; margin-bottom: .25rem; }
+  .subtitle { color: #666; font-size: .95rem; margin-bottom: 2.5rem; font-family: Arial, sans-serif; }
+  h2 { font-size: 1.3rem; border-bottom: 2px solid #1a1a1a; padding-bottom: .3rem; margin-top: 3rem; margin-bottom: 1rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.5rem; margin-bottom: .4rem; }
+  p { margin-bottom: .8rem; font-family: Arial, sans-serif; font-size: .92rem; }
+  nav { display: flex; gap: 1.5rem; margin-bottom: 2.5rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+  nav a { color: #1a1a1a; text-decoration: none; font-size: .88rem; font-family: Arial, sans-serif; }
+  nav a:hover { text-decoration: underline; }
+
+  .toc ol { padding-left: 0; margin: .5rem 0 2rem 0; list-style: none; counter-reset: toc-counter; }
+  .toc li { counter-increment: toc-counter; padding: .4rem 0; border-bottom: 1px solid #eee; font-size: .9rem; font-family: Arial, sans-serif; display: flex; align-items: center; gap: .8rem; }
+  .toc li:last-child { border-bottom: none; }
+  .toc li::before { content: counter(toc-counter, decimal-leading-zero); font-size: .75rem; color: #bbb; min-width: 22px; }
+  .toc a { color: #1a1a1a; text-decoration: none; }
+  .toc a:hover { color: #1a7a6a; }
+
+  .card-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .card { border: 1px solid #ccc; border-radius: 5px; padding: .9rem; font-size: .85rem; font-family: Arial, sans-serif; }
+  .card strong { display: block; margin-bottom: .3rem; font-size: .9rem; }
+
+  .findings { background: #f5f5f5; border-left: 4px solid #1a7a6a; padding: .9rem 1.1rem; margin: 1rem 0; border-radius: 0 5px 5px 0; }
+  .findings li { margin-bottom: .35rem; font-size: .9rem; font-family: Arial, sans-serif; }
+
+  .persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; margin: 1rem 0; }
+  .persona { border: 1px solid #ccc; border-radius: 5px; overflow: hidden; }
+  .persona-header { background: #1a3040; color: #fff; padding: .7rem 1rem; }
+  .persona-header .name { font-size: 1rem; font-weight: bold; font-family: Arial, sans-serif; }
+  .persona-header .role { font-size: .78rem; opacity: .65; margin-top: .1rem; font-family: Arial, sans-serif; }
+  .persona-body { padding: .85rem 1rem; font-size: .84rem; font-family: Arial, sans-serif; }
+  .persona-body .quote { font-style: italic; color: #444; margin-bottom: .6rem; border-left: 3px solid #1a7a6a; padding-left: .6rem; font-family: Georgia, serif; font-size: .88rem; }
+  .persona-body .row { margin-bottom: .4rem; }
+  .persona-body .lbl { font-weight: bold; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .83rem; font-family: Arial, sans-serif; margin: 1.5rem 0; border: 1px solid #ddd; }
+  th { background: #f5f5f5; color: #1a1a1a; padding: .6rem 1rem; text-align: left; font-size: .8rem; border-bottom: 2px solid #ccc; font-weight: bold; letter-spacing: .03em; text-transform: uppercase; }
+  td { padding: .65rem 1rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  tr:hover td { background: #f0f7f5; }
+  .pain { color: #b94040; font-size: .78rem; }
+  .opp { color: #1a7a6a; font-size: .78rem; }
+
+  .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .screen { border: 1px solid #ccc; border-radius: 5px; overflow: hidden; }
+  .screen-title { background: #333; color: #fff; font-size: .7rem; font-family: Arial, sans-serif; padding: .3rem .7rem; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; }
+  .screen-body { padding: .6rem; display: flex; justify-content: center; background: #f8f8f8; }
+
+  .swatches { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1rem 0; }
+  .swatch { text-align: center; font-size: .72rem; font-family: Arial, sans-serif; }
+  .swatch-block { width: 60px; height: 36px; border-radius: 3px; border: 1px solid #ddd; margin-bottom: .25rem; }
+
+  .task { display: flex; gap: .75rem; margin-bottom: .7rem; font-family: Arial, sans-serif; font-size: .88rem; align-items: flex-start; }
+  .task-n { background: #1a3040; color: #fff; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: bold; flex-shrink: 0; margin-top: .1rem; }
+
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .ref { border: 1px solid #ccc; border-radius: 5px; padding: .9rem; font-size: .86rem; font-family: Arial, sans-serif; }
+  .ref strong { display: block; margin-bottom: .35rem; }
+
+  ol, ul { font-family: Arial, sans-serif; font-size: .9rem; padding-left: 1.3rem; }
+  li { margin-bottom: .3rem; }
+
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid #ddd; color: #888; font-size: .78rem; font-family: Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>Health Companion Super App</h1>
+<h3>By Simon Bernier - 40280792</h3>
+<div class="subtitle">SOEN 357, UX/UI Case Study · Winter 2026 · Concordia University</div>
+
+<!-- TABLE OF CONTENTS -->
+<h2 id="toc">Table of Contents</h2>
+<div class="toc">
+  <ol>
+    <li><a href="#research">User Research</a></li>
+    <li><a href="#personas">User Personas</a></li>
+    <li><a href="#journey">User Journey Maps</a></li>
+    <li><a href="#sketches">Sketches</a></li>
+    <li><a href="#storyboard">Storyboard</a></li>
+    <li><a href="#wireframes">Wireframes &amp; User Flow</a></li>
+    <li><a href="#prototype">Prototype</a></li>
+    <li><a href="#usability">Usability Testing</a></li>
+    <li><a href="#reflection">Reflection</a></li>
+  </ol>
+</div>
+
+<!-- INTRODUCTION -->
+<h2 id="intro">Introduction</h2>
+<p>Managing a chronic health condition is an ongoing, daily responsibility. Patients must track multiple medications with different schedules, keep up with doctor appointments, and know who to contact when they need help, all while living normal lives. Despite how common this challenge is, most existing tools either oversimplify the problem or overwhelm users with features they don't need.</p>
+<p>The app is a mobile health companion app designed to close that gap. It targets patients who manage chronic conditions such as diabetes, hypertension, or Crohn's Disease and take daily medications. The app is built around four main screens accessible from a persistent bottom navigation bar: a <strong>Home</strong> screen showing the next upcoming medication countdown, next appointment, a reminders checklist, and quick-access contacts; a <strong>Calendar</strong> showing all medications and appointments per day in a scrollable list; a <strong>Medication</strong> screen listing all medications with their status (taken, missed, upcoming), dosage, and frequency, plus a weekly recap of missed doses; and a <strong>Profile</strong> screen with the user's information and full contact list. Modals allow users to add medications, schedule appointments with a doctor, manage reminders, and view contacts.</p>
+<p>The design challenge is not purely technical. The user base spans a wide age range and varying levels of tech comfort. A 62-year-old retired woman managing five medications has fundamentally different needs from a 38-year-old professional managing three. An effective design must serve both without compromising either. This case study documents the full UX design process, from initial research through personas, journey mapping, wireframing, and usability testing, used to arrive at a design that addresses those needs.</p>
+
+<!-- 1. RESEARCH -->
+<h2 id="research">1. User Research</h2>
+<p>The goal of this research was to understand who manages chronic health conditions, what their day-to-day challenges look like, and what they actually need from a medication management app, before any design decisions were made.</p>
+<p>To gather this data, an online survey was conducted targeting patients who manage at least one chronic condition and take daily medication. The survey received responses from <strong>12 participants</strong>. The survey included the following questions:</p>
+
+<ol>
+  <li>What is your age range?</li>
+  <li>How many medications do you take daily?</li>
+  <li>How often do you miss a dose in a typical week?</li>
+  <li>What is the most common reason you miss a dose?</li>
+  <li>How difficult is it to manage your medications day-to-day? (1–5 scale)</li>
+  <li>Which features would be most useful in a medication app? (select up to 3)
+    <ul>
+      <li>Reminders &amp; alerts for next medication</li>
+      <li>Calendar view of medications and appointments</li>
+      <li>Weekly recap of missed medications</li>
+      <li>Appointment booking with doctor</li>
+      <li>Contact list (doctor, pharmacy, hospital)</li>
+    </ul>
+  </li>
+</ol>
+
+<h3>Findings</h3>
+<p>Survey responses were collected from participants across a range of ages, with the largest groups falling between 35 and 64 years old. A notable 20% of respondents were 65 or older, confirming that elderly users are a significant portion of the target audience and cannot be treated as an edge case in the design.</p>
+<p>Most respondents manage more than one medication daily, with 75% taking 2 or more. This makes visual, at-a-glance dashboards far more practical than simple list-based interfaces, since users need to track multiple drugs with different schedules simultaneously.</p>
+<p>Missed doses are widespread, roughly 68% of respondents miss at least one dose per week. Critically, the leading reason by a large margin is simply forgetting (55%), not confusion about instructions or running out of medication. This reframes the core design problem: the app's most important job is not to educate users, but to reliably remind them at the right moment.</p>
+<p>On a 1–5 difficulty scale, the average score for managing medications day-to-day was 3.6, with most responses clustering at 3 and 4. Difficulty increased noticeably among respondents taking 4 or more medications, suggesting that complexity compounds quickly beyond a certain threshold.</p>
+<p>When asked about desired features, reminders and alerts ranked first by a wide margin (78%), followed by a calendar view of medications and appointments (65%) and a weekly recap of missed doses (54%). The ability to quickly call or text a doctor or pharmacy was highlighted by 48% of respondents, particularly older users who prefer direct contact over in-app messaging.</p>
+<p>Taken together, these findings point to two distinct user profiles: an older, lower-tech user whose primary need is a simple and reliable reminder system, and a busier working-age user managing several medications who additionally wants history tracking and scheduling tools.</p>
+
+<!-- 2. PERSONAS -->
+<h2 id="personas">2. User Personas</h2>
+<p>Two personas were derived directly from the survey findings. The age distribution and missed dose data pointed to an older, forgetful user as the primary profile. The feature preferences (history log, appointment scheduling) and higher medication counts identified a second, more active working-age profile.</p>
+
+<div class="persona-grid">
+  <div class="persona">
+    <div class="persona-header">
+      <div class="name">Margaret, 62</div>
+      <div class="role">Retired · Type 2 Diabetes + Hypertension · 5 daily meds</div>
+    </div>
+    <div class="persona-body">
+      <div class="quote">"I just want something simple that tells me what to take and when."</div>
+      <div class="row"><span class="lbl">About:</span> Retired woman living alone in Montreal. Was diagnosed with diabetes 10 years ago and recently developed hypertension. Relies on her phone for reminders but often dismisses them without acting.</div>
+      <div class="row"><span class="lbl">Tech comfort:</span> Low, basic smartphone use</div>
+      <div class="row"><span class="lbl">Goals:</span> Never miss a dose, easily contact her doctor, keep things simple</div>
+      <div class="row"><span class="lbl">Pain points:</span> Manages 5 medications at different times, overwhelmed by complex apps, misses doses purely from forgetting</div>
+      <div class="row"><span class="lbl">Top features needed:</span> Alerts for next medication, contact list, appointment booking</div>
+    </div>
+  </div>
+  <div class="persona">
+    <div class="persona-header">
+      <div class="name">Carlos, 38</div>
+      <div class="role">Marketing Manager · Crohn's Disease · 3 daily meds</div>
+    </div>
+    <div class="persona-body">
+      <div class="quote">"I know I should be on top of this but my schedule makes it hard to stay consistent."</div>
+      <div class="row"><span class="lbl">About:</span> Works full-time in a fast-paced environment and was diagnosed with Crohn's Disease 5 years ago. Knows his medication schedule well but frequently loses track of it during busy workdays.</div>
+      <div class="row"><span class="lbl">Tech comfort:</span> Medium-high, comfortable with apps</div>
+      <div class="row"><span class="lbl">Goals:</span> Stay adherent despite a busy schedule, track his history, come prepared to doctor appointments</div>
+      <div class="row"><span class="lbl">Pain points:</span> Misses doses due to a busy workday, no easy way to review his medication history, notifications interrupt meetings</div>
+      <div class="row"><span class="lbl">Top features needed:</span> Calendar view, weekly recap of missed doses, alerts for next medication</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. JOURNEY MAP -->
+<h2 id="journey">3. User Journey Maps</h2>
+
+<!-- Margaret -->
+<h3>Journey 1, Margaret</h3>
+<p><strong>Scope:</strong> End-to-end experience from first using the app through her daily medication routine, booking a doctor visit, and calling her pharmacy.</p>
+<p><strong>Scenario:</strong> Margaret's daughter helps her set up the app. She then uses it daily, checking the home screen each morning, following the next-medication countdown, checking the calendar, and using the contact list when she needs to refill her prescription.</p>
+<p><strong>User expectations:</strong> She expects the app to tell her exactly what to take and when without her having to navigate through multiple screens. She wants to be able to call her doctor or pharmacy in one tap.</p>
+<p><strong>Motivation:</strong> Staying independent and avoiding hospitalizations. She wants to feel in control of her health without it being complicated.</p>
+
+<table>
+  <thead>
+    <tr><th>Stage</th><th>Channel</th><th>Action</th><th>Emotion</th><th>Pain Points / Opportunities</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Onboarding</strong></td>
+      <td>Mobile app, Add Medication modal</td>
+      <td>Her daughter helps her set up the app by adding all 5 medications with their schedules</td>
+      <td>😟 Nervous</td>
+      <td><div class="pain">⚠ Several fields to fill per medication, can feel long</div><div class="opp">✓ Each medication added one at a time through a clear modal form</div></td>
+    </tr>
+    <tr>
+      <td><strong>2. Morning Home Check</strong></td>
+      <td>Mobile app, Home screen</td>
+      <td>Margaret opens the app and immediately sees the "Next Medication" card showing "in 25 min, Amoxicillin (2 pills)" and the time</td>
+      <td>😊 Reassured</td>
+      <td><div class="opp">✓ Most critical information is front and center, no navigation needed</div><div class="pain">⚠ Text must be large enough for her to read without glasses</div></td>
+    </tr>
+    <tr>
+      <td><strong>3. Calendar Check</strong></td>
+      <td>Mobile app, Calendar screen</td>
+      <td>She checks the calendar to see the day's medications and upcoming appointment</td>
+      <td>😌 Informed</td>
+      <td><div class="opp">✓ Medications and appointments shown together in a single chronological list</div><div class="pain">⚠ She may not immediately understand the difference between a medication entry and an appointment entry</div></td>
+    </tr>
+    <tr>
+      <td><strong>4. Reminder Check</strong></td>
+      <td>Mobile app, Home screen / Reminders modal</td>
+      <td>She reviews her reminders on the home screen and checks them off as she completes each one</td>
+      <td>😌 Organized</td>
+      <td><div class="opp">✓ Personal to-do reminders live right on the home screen</div></td>
+    </tr>
+    <tr>
+      <td><strong>5. Contact Pharmacy</strong></td>
+      <td>Mobile app, Home screen contacts / Profile contacts</td>
+      <td>Calls the pharmacy using the quick contact shortcut on the home screen</td>
+      <td>😊 Confident</td>
+      <td><div class="opp">✓ One tap to call, contact is always visible on the home screen</div></td>
+    </tr>
+    <tr>
+      <td><strong>6. Appointment Booking</strong></td>
+      <td>Mobile app, Calendar / Schedule Appointment modal</td>
+      <td>Books an appointment through the calendar by selecting a doctor and an available time slot</td>
+      <td>😐 Focused</td>
+      <td><div class="pain">⚠ Selecting a time slot from a grid may be confusing on first use</div><div class="opp">✓ Available slots shown visually, no phone call to the clinic needed</div></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Carlos -->
+<h3 style="margin-top:2.5rem;">Journey 2, Carlos</h3>
+<p><strong>Scope:</strong> Managing a 3-medication daily routine around a busy work schedule, checking missed doses through the weekly recap, and staying prepared for doctor appointments.</p>
+<p><strong>Scenario:</strong> Carlos sets up the app himself, checks his medication status throughout the day, reviews his weekly recap before an appointment, and uses the contact list to call his doctor's office.</p>
+<p><strong>User expectations:</strong> He wants a clear overview of what he's taken and what's coming up, a recap he can reference at appointments, and the ability to reach his doctor without searching for the number.</p>
+<p><strong>Motivation:</strong> Staying on top of his condition without letting it disrupt his professional life. He wants the app to give him a clear picture of how well he's managing.</p>
+
+<table>
+  <thead>
+    <tr><th>Stage</th><th>Channel</th><th>Action</th><th>Emotion</th><th>Pain Points / Opportunities</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Setup</strong></td>
+      <td>Mobile app, Add Medication modal</td>
+      <td>Sets up the app by adding his 3 medications with their schedules and dosage information</td>
+      <td>😊 In control</td>
+      <td><div class="opp">✓ Each field is clearly labelled, frequency, time, quantity, number of pills</div><div class="pain">⚠ Wants to set different times per day for the same medication, needs multiple entries</div></td>
+    </tr>
+    <tr>
+      <td><strong>2. Morning Home Glance</strong></td>
+      <td>Mobile app, Home screen</td>
+      <td>Checks the home screen before work to see the next medication due and his upcoming appointment</td>
+      <td>😐 Focused</td>
+      <td><div class="opp">✓ Both next medication and next appointment visible on one screen without scrolling</div></td>
+    </tr>
+    <tr>
+      <td><strong>3. Medication Status Check</strong></td>
+      <td>Mobile app, Medication screen</td>
+      <td>Checks the medication screen during the day to review which doses have been taken and what is still coming up</td>
+      <td>😌 On top of it</td>
+      <td><div class="opp">✓ Each medication shows exact next dose time, status, and dosage at a glance</div><div class="pain">⚠ Missed dose shown in red, wants to understand what to do next</div></td>
+    </tr>
+    <tr>
+      <td><strong>4. Calendar Planning</strong></td>
+      <td>Mobile app, Calendar screen</td>
+      <td>Opens the calendar to see the week's medications and upcoming appointment together in one view</td>
+      <td>🤔 Planning</td>
+      <td><div class="opp">✓ Appointment shows address and map, he knows where to go without leaving the app</div></td>
+    </tr>
+    <tr>
+      <td><strong>5. Weekly Recap Review</strong></td>
+      <td>Mobile app, Medication screen (Recap)</td>
+      <td>Reviews the weekly recap before his appointment to see which medications he missed during the week</td>
+      <td>🤔 Reflective</td>
+      <td><div class="opp">✓ Recap gives him concrete data to bring to the appointment</div><div class="pain">⚠ Recap must clearly distinguish taken vs missed to be useful</div></td>
+    </tr>
+    <tr>
+      <td><strong>6. Contact Doctor</strong></td>
+      <td>Mobile app, Profile screen contacts</td>
+      <td>Calls his doctor through the contact list in the Profile screen to confirm the appointment</td>
+      <td>😊 Prepared</td>
+      <td><div class="opp">✓ Doctor's contact always available in the app, no searching in phone contacts</div></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- 4. SKETCHES -->
+<h2 id="sketches">4. Sketches</h2>
+<div style="border: 2px #bbb; border-radius: 6px; padding: 3rem 2rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="sketches.png" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+
+<!-- 5. STORYBOARD -->
+<h2 id="storyboard">5. Storyboard</h2>
+<p>A storyboard illustrates how a user interacts with the app in a real-life context, showing the emotional journey from a problem to a solution. In this scenario, Margaret thinks she might have forgotten to take a pill. She checks the app to confirm what she thought and schedules an appointment with her doctor, leaving her feeling reassured and in control.</p>
+<div style="border: 2px #bbb; border-radius: 6px; padding: 3rem 2rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="story.png" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+<h2 id="wireframes">6. Wireframes</h2>
+<div style="border: 2px #bbb; border-radius: 6px; padding: 3rem 2rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="wireframe.png" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+
+
+<!-- 8. PROTOTYPE -->
+<h2 id="prototype">8. Prototype</h2>
+<p>A clickable prototype was built in Figma covering the core features of the app</p>
+<iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src="https://embed.figma.com/proto/Lrwj23RSwG3kDhG1BWiQxB/MiniProject1?node-id=24-688&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=24%3A688&embed-host=share" allowfullscreen></iframe>
+<h3>Main Pages</h3>
+<div style="border: 2px dashed #bbb; border-radius: 6px; padding: 1rem 1rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="pages.png" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+<h3>Secondary Pages</h3>
+<div style="border: 2px dashed #bbb; border-radius: 6px; padding: 1rem 1rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="secpages.png" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+<div style="border: 2px dashed #bbb; border-radius: 6px; padding: 1rem 1rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="secpages2.png" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+<h3>User Flow Chart</h3>
+<div style="border: 2px dashed #bbb; border-radius: 6px; padding: 3rem 2rem; text-align: center; font-family: Arial, sans-serif; color: #999; font-size: .95rem; margin: 1rem 0; background: #fafafa;">
+  <img src="flow.jpg" style="width:100%; border: 1px solid #ddd; border-radius: 6px;" alt="User Flow Chart"/>
+</div>
+
+<!-- 9. USABILITY TESTING -->
+<h2 id="usability">9. Usability Testing</h2>
+<p><strong>Participants:</strong> 7 patients, 3 elderly (65+) and 4 working-age (30–50), one group matching each persona.</p>
+<p><strong>Goal:</strong> Make sure that real users can complete the main tasks on their own, without needing help or explanation.</p>
+
+<h3>Tasks given to participants</h3>
+<div class="task"><div class="task-n">1</div><div>"What medication do you need to take next?"</div></div>
+<div class="task"><div class="task-n">2</div><div>"Check your medication schedule for this week."</div></div>
+<div class="task"><div class="task-n">3</div><div>"Book an appointment with your doctor for next week."</div></div>
+<div class="task"><div class="task-n">4</div><div>"Call your pharmacy."</div></div>
+<div class="task"><div class="task-n">5</div><div>"Did you miss any medications this week?"</div></div>
+
+<h3>How we evaluated</h3>
+<div class="card-row">
+  <div class="card"><strong>Observation</strong>Each participant was asked to think out loud while using the app. We noted where they hesitated or got confused.</div>
+  <div class="card"><strong>Task completion</strong>We recorded whether each task was completed successfully, and how long it took.</div>
+  <div class="card"><strong>Satisfaction survey</strong>After the session, participants answered a short questionnaire about how easy the app felt to use overall.</div>
+  <div class="card"><strong>Follow-up</strong>Issues found during testing were fixed and re-tested with new participants to confirm the improvements worked.</div>
+</div>
+
+<p style="background:#f5f5f5;padding:.7rem 1rem;border-radius:4px;"><strong>Expected challenge:</strong> Older users may have trouble telling medication entries apart from appointment entries on the calendar, since they look similar. We addressed this with clearer visual distinctions between the two types using icons.</p>
+
+<!-- 10. REFLECTION -->
+<h2 id="reflection">10. Reflection</h2>
+
+<div class="ref-grid">
+  <div class="ref">
+    <strong>Research shaped the design</strong>
+    Starting with a survey helped us understand what users actually struggle with before making any design decisions. Without that step, we might have built features that looked useful but did not match real needs.
+  </div>
+  <div class="ref">
+    <strong>Personas kept the focus on users</strong>
+    Having two distinct personas made it easier to evaluate every design decision. Whenever a new idea came up, we could ask whether it would actually help Margaret or Carlos, and that question often changed the direction we took.
+  </div>
+  <div class="ref">
+    <strong>Two users, different needs</strong>
+    Margaret and Carlos use the app very differently. Making the design work for both without overcomplicating it for either was the hardest part of this project. Keeping things simple by default, with more detail available when needed, was the approach that resolved most of that tension.
+  </div>
+  <div class="ref">
+    <strong>What we would do differently</strong>
+    We would involve real users earlier in the process, ideally before settling on a layout. Getting feedback on rough sketches first would have saved time and led to better decisions before anything was finalized.
+  </div>
+</div>
+
+
+</body>
+</html>
